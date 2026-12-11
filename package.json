@@ -1,6 +1,6 @@
 {
   "name": "chaosbunny",
-  "version": "0.12.0",
+  "version": "1.0.0",
   "private": true,
   "description": "chaosBunny — a turn-based stealth game in the style of the ZX Spectrum: a small blue rabbit slips past foxes and bats through a cellar of eighteen rooms, one beat at a time. Built on zx-kit.",
   "keywords": [

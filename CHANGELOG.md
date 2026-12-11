@@ -1,3 +1,18 @@
+# [1.0.0](https://github.com/zrebec/chaosbunny/compare/v0.12.0...v1.0.0) (2026-12-11)
+
+
+### Documentation
+
+* the README and package.json say what chaosBunny is ([e4f4c40](https://github.com/zrebec/chaosbunny/commit/e4f4c4031b4079b4974ed499e6b4293c2e28c475))
+
+
+### BREAKING CHANGES
+
+* chaosBunny is the stealth game, and this is its 1.0.0 —
+the version that goes to itch.io.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 # [0.12.0](https://github.com/zrebec/chaosbunny/compare/v0.11.0...v0.12.0) (2026-12-11)
 
 
