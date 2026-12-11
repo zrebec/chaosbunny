@@ -83,9 +83,10 @@ export interface Strings {
   readonly soundNames: readonly string[]
   readonly soundHint: string
   /**
-   * The bench's three AY voices, on F, G and H. Three voices written blind cannot be
-   * judged together \u2014 the only way to hear whether the drip is too loud is to hear
-   * the drip alone \u2014 so the bench can mute each one while it plays.
+   * The hum's two AY voices on the bench, on F and G. Voices written blind cannot be
+   * judged together \u2014 the only way to hear whether one is too loud is to hear it
+   * alone \u2014 so the bench can mute each one while it plays. (There were three
+   * until the drip went, 2026-09-15.)
    */
   readonly voiceNames: readonly [string, string]
   /** The map between rooms: its title, the same cellar mirrored, and how to leave it. */
@@ -114,19 +115,19 @@ export interface Strings {
    * lit shadow is not a shadow, and it is the one rule that looks like a bug.
    */
   readonly lampHint: string
-  /** The first plank he stands on: the creak is a sound the player cannot see. */
-  /**
-   * The first time cover is the difference: a fox is looking straight at him and would
-   * not be, had his ears been down. Standing behind a crate with the ears up is the
-   * quietest way the game says no.
-   */
   /**
    * The first throw a fox actually reacts to. The aim overlay already draws how far a
    * carrot flies; how far it is *heard* is a second number, twice as big, and nothing
    * on screen ever shows it.
    */
   readonly carrotHint: string
+  /**
+   * The first time cover is the difference: a fox is looking straight at him and would
+   * not be, had his ears been down. Standing behind a crate with the ears up is the
+   * quietest way the game says no.
+   */
   readonly crateHint: string
+  /** The first plank he stands on: the creak is a sound the player cannot see. */
   readonly boardHint: string
   /** The first handle he works: iron, and the guard is listening. */
   readonly leverHint: string
@@ -167,9 +168,9 @@ const EN: Strings = {
   caught: 'CAUGHT!',
   caughtHint: 'U ONE BEAT BACK - ANY KEY AGAIN',
   caughtWhy: {
-    front: 'NOTHING HIDES YOU RIGHT IN FRONT',
+    front: 'NOTHING HIDES YOU NOSE TO NOSE',
     litShadow: 'THE LAMP LIGHTS YOUR SHADOW',
-    earsDownOpen: 'EARS DOWN HIDE ONLY IN SHADOW',
+    earsDownOpen: 'EARS DOWN NEED SHADOW OR A CRATE',
     earsUpShadow: 'IN SHADOW, EARS UP SHOW YOU',
     earsUpCover: 'OVER THE CRATE, EARS UP SHOW',
     seenAgain: 'SEEN AGAIN RIGHT AFTER THE ?',
@@ -245,7 +246,7 @@ const EN: Strings = {
   rules: [
     'EARS UP: YOU SEE THE CONES',
     'EARS DOWN: THE DARK HIDES YOU',
-    'AND ONLY FOR TWO STEPS',
+    'BUT ONLY FOR TWO STEPS',
     'A ? IS A WARNING. A SECOND',
     'SIGHTING IN A ROW IS THE END',
     'A CRATE HIDES LOWERED EARS ONLY',
@@ -261,7 +262,7 @@ const EN: Strings = {
     'STEP', 'EARS', 'THROW', 'CARROT LANDS', 'LAMP OUT', 'CREAK',
     'LEVER', 'PICKUP', 'SPOTTED', 'CAUGHT', 'BAT', 'ESCAPED', 'WADING',
   ],
-  soundHint: 'M HUM  J ALL VOICES - ESC BACK',
+  soundHint: 'M HUM  J VOICES BACK - ESC OUT',
   voiceNames: ['DRONE', 'AIR'],
   cellar: 'THE CELLAR',
   cellarMirror: 'THE CELLAR MIRRORED',
@@ -310,7 +311,7 @@ const SK: Strings = {
   caughtWhy: {
     front: 'TESNE PRED LISKOU NIC NESKRYJE',
     litShadow: 'LAMPA SVIETI NA TVOJ TIEN',
-    earsDownOpen: 'SKLOPENE USI SKRYJU LEN V TIENI',
+    earsDownOpen: 'USI DOLE KRYJE LEN TIEN CI DEBNA',
     earsUpShadow: 'V TIENI TA PREZRADILI USI HORE',
     earsUpCover: 'USI HORE TRCALI SPOZA DEBNY',
     seenAgain: 'ZBADANY ZNOVA HNED PO ?',
@@ -402,8 +403,8 @@ const SK: Strings = {
     'KROK', 'USI', 'HOD', 'DOPAD MRKVY', 'SKLO LAMPY', 'VRZGNUTIE',
     'PAKA', 'ZOBRAL MRKVU', 'VSIMOL SI TA', 'CHYTENY', 'NETOPIER', 'PREKLZOL', 'BRODENIE',
   ],
-  soundHint: 'M HUKOT  J HLASY - ESC SPAT',
-  voiceNames: ['HUKOT', 'VZDUCH'],
+  soundHint: 'M HUKOT  J HLASY SPAT - ESC VON',
+  voiceNames: ['BORDUN', 'VZDUCH'],
   cellar: 'PIVNICA',
   cellarMirror: 'PIVNICA NAOPAK',
   mirrorOn: 'NAOPAK - S VLASTNYMI REKORDMI',
@@ -422,8 +423,8 @@ const SK: Strings = {
   crateHint: 'DEBNA KRYJE LEN SKLOPENE USI',
   boardHint: 'DOSKA VRZGNE TAK CI TAK',
   leverHint: 'PAKU TIEZ POCUT',
-  batHint: 'NETOPIER POCUJE KROKY S USAMI',
-  waterHint: 'BRODENIE STOJI DVA BEATY',
+  batHint: 'NETOPIER POCUJE, KED SU USI HORE',
+  waterHint: 'BRODENIE STOJI DVA BEATY ZA KROK',
   roomToast: (n) => `MIESTNOST ${n}`,
   musicOn: 'HUDBA ZAP',
   musicOff: 'HUDBA VYP',
@@ -438,7 +439,6 @@ const SK: Strings = {
   guideSpotted: '? NIE JE CHYTENIE - SKRY SA',
 }
 
-/** Both tongues, for the tests that hold them to the same shape. */
 /**
  * The rules the game says out loud at the beat they first bite (`main.ts` `hint`), as
  * against the ones a player only meets on the `H` screen. Named here because two
@@ -449,6 +449,7 @@ export const SPOKEN_RULES = [
   'batHint', 'waterHint',
 ] as const
 
+/** Both tongues, for the tests that hold them to the same shape. */
 export const LOCALES = { en: EN, sk: SK } as const
 
 export const STR: Strings = pickLocale(EN, { sk: SK }, LANGUAGE_CODE)
