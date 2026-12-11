@@ -18,15 +18,20 @@
  * 3. **A warning ducks the hum** (`music.ts`), because the real question was never
  *    whether the blips are pretty but whether one cuts through the cellar.
  *
- * Untested by ear — the levels and pitches are a first guess for the owner to tune
- * (`S` on the loaded picture is the bench).
+ * **Tuned by the owner's ear at the bench on 2026-12-11** (`S` on the loaded picture),
+ * in two listens. Kept from the first guess: the step, the throw, the carrot landing,
+ * the pickup, the `?`, the bat. Changed after the first listen and approved on the
+ * second: the ears (an octave down and quieter — a ninja slipping out of sight, not an
+ * announcement), the lamp (the glass alone), the creak (an octave down, more dread),
+ * the lever (a flick, not a machine), being caught (a real "you got caught" phrase,
+ * not a beep), the way out (a short fanfare) and the wade (only its start).
  */
 import { beep, getAudioContext, resumeAudio, stopBeep } from 'zx-kit'
 import type { BeatEvent, World } from './beat.js'
 import type { Cell } from './grid.js'
 import { CHAOSBUNNY_STEALTH_LOADING_SCR } from '../art/zx/chaosbunny-stealth-loading.js'
 import { ATTRS_MS, PILOT_MS, PIXELS_MS } from './loader.js'
-import { duckMusic } from './music.js'
+import { DUCK_MS, duckMusic } from './music.js'
 
 /**
  * How many cells to the side a noise has to be to sit fully in one ear. Four, because
@@ -64,8 +69,48 @@ export const EVENT_PRIORITY: Readonly<Record<BeatEvent['type'], number>> = {
   wait: 0,
 }
 
-/** Events that pull the hum down out of the way (`music.ts`). */
-const DUCKS: ReadonlySet<BeatEvent['type']> = new Set(['suspicious', 'caught', 'bitten', 'won'])
+/** A tune for the beeper: each note is a pitch in Hz and a length in ms. */
+type Tune = ReadonlyArray<readonly [freq: number, ms: number]>
+
+/** The silence between two notes of a tune — enough for the ear to count them. */
+const TUNE_GAP_MS = 10
+
+/**
+ * Being caught: the alarm stab the `!` always had, then a falling A-minor phrase that
+ * lands low and stays there. The room is over and the player should hear it in the
+ * stomach, not just notice a blip. It ends well inside the dimmed pause before the
+ * room starts again (`CAUGHT_MS` in `main.ts`, 1.6 s).
+ */
+export const CAUGHT_TUNE: Tune = [
+  [1800, 50], [900, 80],
+  [659, 90], [523, 90], [440, 90], [330, 90], [220, 300],
+]
+
+/** The way out: three quick steps up, a top note, a breath, and the top note held. */
+export const WON_TUNE: Tune = [
+  [523, 60], [659, 60], [784, 60], [1047, 120], [784, 60], [1047, 240],
+]
+
+/** How long a tune takes from its first note to the end of its last. Pure. */
+export function tuneMs(tune: Tune): number {
+  return tune.reduce((sum, [, ms]) => sum + ms, 0) + Math.max(0, tune.length - 1) * TUNE_GAP_MS
+}
+
+/**
+ * How long each event pulls the hum down out of the way (`music.ts`). A warning is a
+ * blip and needs a blip's worth; the two tunes need the hum gone for all of them.
+ */
+const DUCK_FOR: Partial<Record<BeatEvent['type'], number>> = {
+  suspicious: DUCK_MS,
+  caught: tuneMs(CAUGHT_TUNE),
+  bitten: tuneMs(CAUGHT_TUNE),
+  won: tuneMs(WON_TUNE),
+}
+
+/** How long a beat's events keep the hum down — 0 when none of them is a warning. Pure. */
+export function duckMsFor(events: readonly BeatEvent[]): number {
+  return Math.max(0, ...events.map((e) => DUCK_FOR[e.type] ?? 0))
+}
 
 /** `wait` is a beat with nothing to say; it must not spend one of the three slots. */
 const SILENT: ReadonlySet<BeatEvent['type']> = new Set(['wait'])
@@ -127,13 +172,23 @@ function blip(freq: number, ms: number, delayMs = 0, volume = 0.5, pan = 0): voi
   beep(freq, ms, ctx.currentTime + delayMs / 1000, pan, volume)
 }
 
+/** Plays a {@link Tune}, note after note, {@link TUNE_GAP_MS} apart. */
+function playTune(tune: Tune, volume: number, pan = 0): void {
+  let at = 0
+  for (const [freq, ms] of tune) {
+    blip(freq, ms, at, volume, pan)
+    at += ms + TUNE_GAP_MS
+  }
+}
+
 /**
  * Plays a beat's sounds. `world` is the world *after* the beat — it is what turns a
  * `fox: 2` into a cell, and so into a direction; without one (the bench) everything
  * is centred.
  */
 export function playEvents(events: readonly BeatEvent[], world: World | null = null): void {
-  if (events.some((e) => DUCKS.has(e.type))) duckMusic()
+  const duck = duckMsFor(events)
+  if (duck > 0) duckMusic(duck)
   for (const e of orderEvents(events)) {
     const at = eventCell(e, world)
     const pan = at && world ? panFor(world.randy.cell, at) : 0
@@ -142,8 +197,10 @@ export function playEvents(events: readonly BeatEvent[], world: World | null = n
         blip(95, 12, 0, 0.15, pan)
         break
       case 'ears':
-        if (e.down) { blip(660, 25, 0, 0.3, pan); blip(440, 35, 25, 0.3, pan) }
-        else { blip(440, 25, 0, 0.3, pan); blip(660, 35, 25, 0.3, pan) }
+        // A ninja slipping out of sight, not an announcement: an octave below where
+        // it started, half as loud, and fading as it goes. Down falls, up rises.
+        if (e.down) { blip(330, 20, 0, 0.15, pan); blip(262, 20, 20, 0.12, pan); blip(220, 30, 40, 0.09, pan) }
+        else { blip(220, 20, 0, 0.09, pan); blip(262, 20, 20, 0.12, pan); blip(330, 30, 40, 0.15, pan) }
         break
       case 'throw':
         // The arc, panned to where it is going: the ear follows the carrot.
@@ -153,25 +210,29 @@ export function playEvents(events: readonly BeatEvent[], world: World | null = n
         blip(260, 35, 110, 0.4, pan) // the carrot landing, just after the throw
         break
       case 'lampOut':
-        // Glass, then the room going quiet: three quick high shards and a low thud,
-        // timed to land after the throw's own arc.
+        // Glass and nothing after it: three quick high shards, timed to land after the
+        // throw's own arc. (A low thud followed them until 2026-12-11; the ear wanted
+        // the glass alone.)
         blip(2600, 14, 95, 0.5, pan); blip(1900, 14, 113, 0.45, pan); blip(2300, 12, 131, 0.4, pan)
-        blip(150, 110, 155, 0.45, pan)
         break
       case 'wade':
-        // A foot going in and the water closing over it: low, wet, and not a warning.
+        // A foot going in: low, wet, short, and not a warning. Only the start of what
+        // it used to be — the tail of the water closing over it made it drag.
         // Heard by the player only — no fox in the cellar hears water (RULES.md §R2).
-        blip(240, 40, 0, 0.3, pan); blip(180, 60, 40, 0.25, pan); blip(150, 50, 100, 0.2, pan)
+        blip(240, 40, 0, 0.3, pan); blip(180, 40, 40, 0.25, pan)
         break
       case 'creak':
-        // Old wood bending: two low tones that slide the wrong way, and loud enough to worry.
-        blip(190, 55, 0, 0.4, pan); blip(150, 70, 50, 0.4, pan)
+        // Old wood bending in a house where someone is listening: an octave lower than
+        // it began, a semitone sag and then a drop that does not resolve — dread, not
+        // a door. Loud enough to worry; over before the next beat (220 ms).
+        blip(95, 60, 0, 0.45, pan); blip(90, 50, 55, 0.45, pan); blip(67, 90, 100, 0.4, pan)
         break
       case 'lever':
-        // Iron: the handle clunks, then the grate grinds — up when it opens, down when it shuts.
-        blip(120, 70, 0, 0.5, pan)
-        if (e.open) { blip(300, 40, 80, 0.4, pan); blip(380, 40, 125, 0.4, pan); blip(460, 60, 170, 0.4, pan) }
-        else { blip(460, 40, 80, 0.4, pan); blip(380, 40, 125, 0.4, pan); blip(300, 60, 170, 0.4, pan) }
+        // A flick of the handle, not a machine: a click, then a two-step clunk — up when
+        // it opens, down when it shuts. The grind that followed it was too long.
+        blip(1800, 5, 0, 0.25, pan)
+        if (e.open) { blip(140, 30, 5, 0.5, pan); blip(220, 35, 40, 0.45, pan) }
+        else { blip(220, 30, 5, 0.5, pan); blip(140, 35, 40, 0.45, pan) }
         break
       case 'pickup':
         blip(880, 40, 0, 0.4, pan); blip(1320, 60, 45, 0.4, pan)
@@ -192,14 +253,14 @@ export function playEvents(events: readonly BeatEvent[], world: World | null = n
         break
       case 'caught':
       case 'bitten':
-        blip(1800, 60, 0, 0.6, pan); blip(900, 140, 70, 0.6, pan)
+        playTune(CAUGHT_TUNE, 0.55, pan)
         break
       case 'batHeard':
         // A squeak, from the bat rather than from the middle of the screen.
         blip(3200, 12, 0, 0.25, pan); blip(3600, 12, 40, 0.25, pan); blip(3200, 12, 80, 0.25, pan)
         break
       case 'won':
-        blip(660, 70, 0, 0.5); blip(880, 70, 80, 0.5); blip(1320, 140, 160, 0.5)
+        playTune(WON_TUNE, 0.5)
         break
       case 'wait':
         break
