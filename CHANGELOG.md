@@ -1,3 +1,10 @@
+# [0.12.0](https://github.com/zrebec/chaosbunny/compare/v0.11.0...v0.12.0) (2026-12-11)
+
+
+### Features
+
+* **stealth:** tune the sounds by ear (S1) ([5834dba](https://github.com/zrebec/chaosbunny/commit/5834dba3f3797be864dc7f78a50119cfff6f1b2b))
+
 # [0.11.0](https://github.com/zrebec/chaosbunny/compare/v0.10.1...v0.11.0) (2026-09-16)
 
 
