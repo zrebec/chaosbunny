@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { CONTROLS_PROMPT, CONTROLS_STEP, CONTROLS_TOP, RULES_FOOTER, RULES_STEP, RULES_TOP } from '../../src/stealth/title.js'
 import { LOCALES, roomLabel, STR, type Strings } from '../../src/stealth/strings.js'
 import { ROOM_SOURCES } from '../../src/stealth/rooms/index.js'
+import { pickLanguage } from '../../src/config.js'
 
 /** Every line the game draws, with sample numbers where a line takes one. */
 function lines(s: Strings): [string, string][] {
@@ -35,15 +36,48 @@ describe('the strings', () => {
     for (const [name, line] of every) expect(/^[\x20-\x7e]*$/.test(line), `${name}: "${line}"`).toBe(true)
   })
 
-  it('says nothing twice: each key has its own line', () => {
-    // Blank lines in a block of prose are spacing, not text.
-    const strings = lines(STR).filter(([name, line]) => !name.includes('(') && !name.includes('[') && line !== '')
-    const seen = new Map<string, string>()
-    for (const [name, line] of strings) {
-      const clash = seen.get(line)
-      expect(clash, `${name} and ${clash} are both "${line}"`).toBeUndefined()
-      seen.set(line, name)
+  it('says nothing twice: each key has its own line, in both tongues', () => {
+    // Blank lines in a block of prose are spacing, not text. Both tongues, because which
+    // one `STR` is depends on the machine the tests run on.
+    for (const [code, s] of Object.entries(LOCALES)) {
+      const strings = lines(s).filter(([name, line]) => !name.includes('(') && !name.includes('[') && line !== '')
+      const seen = new Map<string, string>()
+      for (const [name, line] of strings) {
+        const clash = seen.get(line)
+        expect(clash, `${code}: ${name} and ${clash} are both "${line}"`).toBeUndefined()
+        seen.set(line, name)
+      }
     }
+  })
+})
+
+describe('which tongue the game speaks', () => {
+  it('speaks Slovak to Slovaks and to Czechs, whatever the region', () => {
+    expect(pickLanguage(['sk-SK'])).toBe('sk')
+    expect(pickLanguage(['sk'])).toBe('sk')
+    expect(pickLanguage(['cs-CZ'])).toBe('sk')
+    expect(pickLanguage(['CS'])).toBe('sk')
+  })
+
+  it('speaks English to everyone else', () => {
+    expect(pickLanguage(['en-US'])).toBe('en')
+    expect(pickLanguage(['de-DE'])).toBe('en')
+    expect(pickLanguage(['ja'])).toBe('en')
+    expect(pickLanguage([])).toBe('en')
+  })
+
+  it('follows the order the player set: the first tongue the game knows decides', () => {
+    expect(pickLanguage(['en-GB', 'sk'])).toBe('en')
+    expect(pickLanguage(['cs', 'en'])).toBe('sk')
+    expect(pickLanguage(['de', 'sk', 'en'])).toBe('sk')
+    expect(pickLanguage(['de', 'en', 'sk'])).toBe('en')
+  })
+
+  it('reads only the language, not the region or the separator', () => {
+    expect(pickLanguage(['sk_SK'])).toBe('sk')
+    expect(pickLanguage([' en-US '])).toBe('en')
+    // "sko" is not Slovak: the match is on the whole first part, not its start.
+    expect(pickLanguage(['sko', 'csb'])).toBe('en')
   })
 })
 
