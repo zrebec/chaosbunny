@@ -8,8 +8,10 @@
 import { describe, expect, it } from 'vitest'
 import type { BeatEvent } from '../../src/stealth/beat.js'
 import {
-  EVENT_PRIORITY, PAN_SPREAD, SOUNDS_PER_BEAT, eventCell, orderEvents, panFor, SOUND_BENCH,
+  CAUGHT_TUNE, EVENT_PRIORITY, PAN_SPREAD, SOUNDS_PER_BEAT, WON_TUNE, duckMsFor, eventCell,
+  orderEvents, panFor, SOUND_BENCH, tuneMs,
 } from '../../src/stealth/sound.js'
+import { DUCK_MS } from '../../src/stealth/music.js'
 import { beat, startWorld } from '../../src/stealth/beat.js'
 import { move, testRoom, WAIT } from './helpers.js'
 
@@ -139,5 +141,31 @@ describe('the wade is still the player\'s sound and nobody else\'s', () => {
     const wet = beat(room, dry, move('right'))
     const wade = wet.events.find((e) => e.type === 'wade')!
     expect(eventCell(wade, wet.world)).toEqual({ x: 3, y: 1 })
+  })
+})
+
+describe('the two tunes are heard whole', () => {
+  it('counts a tune from its first note to the end of its last, gaps included', () => {
+    expect(tuneMs([[440, 10], [220, 20]])).toBe(10 + 10 + 20)
+    expect(tuneMs([])).toBe(0)
+  })
+
+  it('keeps the hum down for all of being caught, not just its first blip', () => {
+    expect(duckMsFor([{ type: 'caught', fox: 0, why: 'seen' }])).toBeGreaterThanOrEqual(tuneMs(CAUGHT_TUNE))
+    expect(duckMsFor([{ type: 'bitten', bat: 0 }])).toBeGreaterThanOrEqual(tuneMs(CAUGHT_TUNE))
+  })
+
+  it('keeps the hum down for all of the fanfare', () => {
+    expect(duckMsFor([{ type: 'won' }])).toBeGreaterThanOrEqual(tuneMs(WON_TUNE))
+  })
+
+  it('ducks a `?` for a blip\'s worth, and a plain beat not at all', () => {
+    expect(duckMsFor([{ type: 'suspicious', fox: 0 }])).toBe(DUCK_MS)
+    expect(duckMsFor([{ type: 'step' }, { type: 'creak', at }])).toBe(0)
+  })
+
+  it('takes the longest duck when a beat holds a warning and the ending together', () => {
+    const both: BeatEvent[] = [{ type: 'suspicious', fox: 0 }, { type: 'caught', fox: 0, why: 'seen' }]
+    expect(duckMsFor(both)).toBe(tuneMs(CAUGHT_TUNE))
   })
 })
