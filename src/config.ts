@@ -15,8 +15,47 @@ export const PLAYFIELD_X = SIDEBAR_W
 export const PLAYFIELD_W = GAME_WIDTH - SIDEBAR_W // 176 px = 22 cells
 export const PLAYFIELD_H = GAME_HEIGHT // 192 px = 24 cells
 
-/** UI language (i18n wiring comes in a later step). */
-export const LANGUAGE_CODE = 'sk'
+/** The tongues the game speaks: English for the world, Slovak for Slovaks and Czechs. */
+export type LanguageCode = 'en' | 'sk'
+
+/**
+ * Which tongue to speak, read from the languages the player set in their browser, in
+ * their order of preference: the first one the game knows decides. So `cs, en` gets
+ * Slovak (a Czech reads it), `en-GB, sk` gets English (they put English first), and
+ * `de, fr` gets English, because nothing on their list is spoken here and English is
+ * what the rest of the world gets.
+ *
+ * Pure, so the rule is tested without a browser.
+ */
+export function pickLanguage(preferred: readonly string[]): LanguageCode {
+  for (const tag of preferred) {
+    const primary = tag.trim().toLowerCase().split(/[-_]/)[0]
+    if (primary === 'en') return 'en'
+    if (primary === 'sk' || primary === 'cs') return 'sk'
+  }
+  return 'en'
+}
+
+/**
+ * `?lang=en` or `?lang=sk` in the address, if it is there — the way to see the other
+ * tongue without changing the browser (the owner checking both, a Draft page on
+ * itch.io). Anything else in it is ignored.
+ */
+function languageInAddress(): LanguageCode | null {
+  if (typeof location === 'undefined') return null
+  const asked = new URLSearchParams(location.search).get('lang')?.toLowerCase()
+  return asked === 'en' || asked === 'sk' ? asked : null
+}
+
+/** The browser's list, most wanted first; an older browser has only the one. */
+function browserLanguages(): readonly string[] {
+  if (typeof navigator === 'undefined') return []
+  if (navigator.languages?.length) return navigator.languages
+  return navigator.language ? [navigator.language] : []
+}
+
+/** UI language: the address if it says, otherwise the browser ({@link pickLanguage}). */
+export const LANGUAGE_CODE: LanguageCode = languageInAddress() ?? pickLanguage(browserLanguages())
 
 /** Whether the page was opened with `?dev` in its address. */
 function devInAddress(): boolean {
