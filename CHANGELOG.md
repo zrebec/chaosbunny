@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/zrebec/chaosbunny/compare/v1.0.0...v1.0.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **stealth:** the arrows and Space no longer scroll the page around the game ([74756e8](https://github.com/zrebec/chaosbunny/commit/74756e830bc226199916df6bd974c8fd1dd96bfa))
+
 # [1.0.0](https://github.com/zrebec/chaosbunny/compare/v0.12.0...v1.0.0) (2026-12-11)
 
 
