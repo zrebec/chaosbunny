@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# itch.io zips from `npm run pack:itch` — built from a tag, uploaded by hand, never committed
+release/
 *.local
 .DS_Store
 
