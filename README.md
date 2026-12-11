@@ -1,42 +1,26 @@
 # chaosBunny 🐰
 
-A cute-rabbit **vertical cave climber** for the browser, built on
-[zx-kit](https://www.npmjs.com/package/zx-kit) `^0.32.0` — a modern canvas game
-with an authentic ZX Spectrum feel: 256×192, hard pixels, 15-colour palette,
-8×8 dither, four switchable playfield looks (bricks / black / mono / authentic
-colour-clash), AY music and beeper SFX.
+**Randy went in for one carrot and the door shut behind him.**
 
-A small rabbit is trapped deep underground. Climb the cave, **collect every
-carrot** to open the moon-lit exit, and escape to the surface — past spiders,
-outline-wing bats, crumbling ledges and a ladder or two. Dark, atmospheric,
-*never cruel*: creatures retreat and curl, they are never killed.
+chaosBunny is a turn-based **stealth game** for the browser in the style of the ZX
+Spectrum: 256×192, the Spectrum's fifteen colours and its ROM font, an AY hum and beeper
+sound. One screen is one room of 16×11 tiles, and every step Randy takes is one beat —
+on every beat the foxes and the bats move with him, and nothing happens while you think.
+The verb is **slip past**: the cellar has eighteen rooms, and every one of them is
+proved escapable by a solver in its own test.
 
-## Two games, one repo — read this first
+Raise the ears and you see what the foxes see. Lower them and the shadows hide you, but
+only for two steps. Throw a carrot and a fox goes to look; put out a lamp, pull a lever,
+wade through water. Nothing in the cellar dies — being caught only sends you back to
+the room's door.
 
-`index.html` loads **`src/stealth/main.ts`**: chaosBunny is a **beat-based tile stealth
-game** (owner's call, 2026-09-11; on `master` since 2026-09-13). One screen is one room,
-16×11 tiles, and every action you take moves the whole world one beat. The verb is
-**slip past**: eighteen rooms, each proved solvable by a solver in its own test.
+**Play it:** [zrebec.github.io/chaosbunny](https://zrebec.github.io/chaosbunny/) — keyboard
+or gamepad. English, or Slovak for a browser set to Slovak or Czech.
 
-**Why it changed.** The cave climber was never short of craft — pixel-perfect masks,
-four playfield looks, pulsing torchlight, AY music. It was short of a **verb**. Climbing
-is not interesting, and two attempts to fix that with more craft (the charge-jump, then
-the fall) failed for the same reason both times: they polished a verb that was not worth
-having. The owner's verdict on the replacement, the day it landed:
+Built on [zx-kit](https://www.npmjs.com/package/zx-kit), a small engine for ZX
+Spectrum–style games in the browser.
 
-> *chaosBunny got a verb, and it turned into a game I want to play. The earlier attempts
-> already had lovely, fussed-over graphics and still were not a game I wanted to play.
-> This one is — even though its graphics are terrible so far.*
-
-That is the shape of the whole project and it is written up in
-[`docs/retrospective-2026-09-13.md`](docs/retrospective-2026-09-13.md). **Polish cannot
-rescue a missing verb; a verb does not need polish to be felt.**
-
-The **cave climber** described further down was not deleted — `src/main.ts` still
-builds, and every level, enemy and lighting mode is still there. See `docs/ROADMAP.md`
-and `docs/stealth-design.md`.
-
-### The stealth game's keys
+## The keys
 
 | Key | Action |
 |---|---|
@@ -63,6 +47,14 @@ the throw has it, so the other two verbs borrow buttons the kit spends elsewhere
 which a beat-based game has no use for, and the debug toggle, which this game has no
 overlay for (`docs/zx-kit-findings.md`).
 
+## How the cellar works
+
+**The way in.** `LOAD ""` loads the picture as long as a real tape would (any key skips
+it), a key shows every key on one screen — the sound bench and the rules are found
+there — and the next key opens the cellar map, which is where a room is chosen and
+where the marked room's par, best, points, attempts and catches are shown. The story is
+told once, the first time room 1 is entered.
+
 **Score and medals.** A room escaped on par is worth 1000 points, and every beat over
 par costs a share of that — `1000 × par / beats`, so a finished room never scores zero.
 Each room also earns a medal: `*` on par, `+` within a quarter of par. The cellar map
@@ -76,12 +68,6 @@ to a noise does, so all but three of them keep their par — every mirrored par 
 measured by the solver and pinned by a test, exactly like the real ones. The fairness
 number and the verbs each room wants come out identical, so the nudge stays true. Its
 records, medals and locks are its own: it is a second climb, not a repaint.
-
-**The way in.** `LOAD ""` loads the picture as long as a real tape would (any key skips
-it), a key shows every key on one screen — the sound bench and the rules are found
-there — and the next key opens the cellar map, which is where a room is chosen and
-where the marked room's par, best, points, attempts and catches are shown. The story is
-told once, the first time room 1 is entered.
 
 **Every catch says why.** Under CAUGHT! is one line on what went wrong — ears down out
 in the open, ears up in a shadow or over a crate, a lamp on the shadow, seen again right
@@ -102,25 +88,67 @@ cells away, a bat hears the ones that are up, wading costs two beats a step, a b
 creaks either way, the handle is heard too, and a lit shadow hides nobody. They are said on the beat that
 catches you as well as on a clean one — a capture is usually how the last three are met.
 
-## Play
+**Seen as well as heard.** Every warning has a picture too: the border around the screen
+flashes yellow for a `?`, red when you are caught and green on the way out, so the game
+does not depend on the sound to be played.
+
+**The rulebook is guarded.** [`RULES.md`](RULES.md) lists what must not change without
+the owner's word — the constants every room's par was computed from — and
+`npm test -- rulebook` checks it against the code.
+
+## Develop
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev       # http://localhost:5173
+npm test          # vitest
+npm run build     # tsc + vite build, output in dist/
 ```
 
-Build for production: `npm run build` (output in `dist/`). Pushing to `master`
-deploys to GitHub Pages via `.github/workflows/ci-deploy.yml`.
+Node 24 (`.nvmrc`). After bumping the `zx-kit` dependency, run `npm run dev -- --force`
+(or clear `node_modules/.vite`) so Vite re-bundles it.
 
-**Releases are automatic** (semantic-release, same setup as zx-kit): a `feat:`
-push releases a minor (0.4.0), `fix:`/`perf:` a patch (0.3.1); `chore`,
-`refactor`, `docs`, `style`, `test`, `ci` release nothing and don't deploy. CI
-bumps `package.json`, prepends `CHANGELOG.md`, tags `vX.Y.Z` and pushes a
-`chore(release)` commit — so **always `git pull` after a releasable push**
-before committing more. The deploy builds the post-release tip, so the in-game
-version readout matches the new release immediately.
+The build uses relative paths (`base: './'` in `vite.config.ts`), so the same `dist/`
+works on GitHub Pages and on any other host that serves it from a folder of its own.
 
-## The cave climber's controls (`master`)
+**Releases are automatic** (semantic-release, `.releaserc.json`). On every push to
+`master`, CI reads the commit messages since the last tag: `fix:` / `perf:` release a
+patch, `feat:` a minor, and a `BREAKING CHANGE:` line in a commit's body a major.
+`chore`, `refactor`, `docs`, `style`, `test` and `ci` on their own release nothing and
+do not deploy. A release bumps `package.json`, prepends `CHANGELOG.md`, tags `vX.Y.Z`
+and pushes a `chore(release)` commit — so **always `git pull` after a releasable push**.
+
+Two things the default preset does **not** read, both learned the hard way: a `!` after
+the type (`feat!:` releases nothing at all), and a commit message that is not a
+conventional one — which is exactly what a GitHub squash merge writes when it names the
+commit after a branch (`Feat/stealth browser language (#31)` released nothing). Merge a
+pull request with **Rebase and merge**, or give the squash a conventional title.
+
+## History: the cave climber
+
+chaosBunny began as a cute-rabbit **vertical cave climber** — collect every carrot to
+open the moonlit exit and escape to the surface, past spiders, bats, crumbling ledges
+and ladders. It became the stealth game on 2026-09-11 (on `master` since 2026-09-13).
+
+**Why it changed.** The cave climber was never short of craft — pixel-perfect masks,
+four playfield looks, pulsing torchlight, AY music. It was short of a **verb**. Climbing
+is not interesting, and two attempts to fix that with more craft (the charge-jump, then
+the fall) failed for the same reason both times: they polished a verb that was not worth
+having. The owner's verdict on the replacement, the day it landed:
+
+> *chaosBunny got a verb, and it turned into a game I want to play. The earlier attempts
+> already had lovely, fussed-over graphics and still were not a game I wanted to play.
+> This one is — even though its graphics are terrible so far.*
+
+That is the shape of the whole project and it is written up in
+[`docs/retrospective-2026-09-13.md`](docs/retrospective-2026-09-13.md). **Polish cannot
+rescue a missing verb; a verb does not need polish to be felt.**
+
+The climber was not deleted: its code is still in `src/main.ts`, `src/world/` and
+`src/entities/` and still compiles, but `index.html` loads only `src/stealth/main.ts`,
+so none of it is in the build. What it was, for whoever picks it up again:
+
+### Its controls
 
 | Key | Action |
 |-----|--------|
@@ -142,7 +170,7 @@ the 176×192 playfield, nothing overlaps the game. Watch out for **mice**: stomp
 one from above (it bolts off-screen — nothing in this game dies) for a little
 bounce; touch it from the side and it hurts.
 
-## Lighting
+### Its lighting
 
 Darkness is **on by default**. A reusable offscreen canvas draws a dim ambient
 overlay, then soft radial cut-outs reveal the cave around wall torches. Each
@@ -151,16 +179,16 @@ together on two incommensurate sine waves (never exactly repeating, yet fully
 deterministic and tested). The **moon glows too**: dim while carrots remain, full
 once the exit opens — a readable goal signal in the dark. The rabbit and carrot
 shots emit no light, so torch placement controls what the player can read (a
-planned *lantern tool* will give the rabbit its own pulsing light, traded against
+planned *lantern tool* would have given the rabbit its own pulsing light, traded against
 shooting). Press **`L`** to compare the dark and fully lit views.
 
 The main tuning constants live in `src/config.ts`: `CAVE_AMBIENT_DARKNESS`,
 `TORCH_LIGHT_RADIUS`, `TORCH_LIGHT_INTENSITY` and the `TORCH_PULSE_*` pair. The
-removed ZX-dither mode (zx-kit `lighting` + depth gradient) lives in git history
-on `master`; `docs/lighting-archive.md` keeps an older 2026-05-31 snapshot of the
-pre-zx-kit dither plus the design notes.
+removed ZX-dither mode (zx-kit `lighting` + depth gradient) lives in git history;
+`docs/lighting-archive.md` keeps an older 2026-05-31 snapshot of the pre-zx-kit
+dither plus the design notes.
 
-## How it's built
+### How it was built
 
 - **Hand-authored, fixed levels** (`src/world/level.ts`) — learnable and
   speedrun-able like Manic Miner / Jump King, not procedural. `buildRoomFromLevel`
@@ -177,7 +205,7 @@ pre-zx-kit dither plus the design notes.
   the game auto-shuffles between them every couple of loops
   (`MUSIC_LOOPS_PER_TRACK`); `N` skips manually. Beeper SFX stay separate.
 - **ZX-authentic sprite direction** — text-art source rows compile into byte-aligned
-  bitmaps and pixel masks. The rabbit is now a compact 24×24 mono-first sprite
+  bitmaps and pixel masks. The rabbit is a compact 24×24 mono-first sprite
   with folded ears, magenta ear/nose accents and cyan shade; the bat uses a
   transparent-outline 24×16 wing-flap cycle whose current frame also drives the
   collision mask.
@@ -191,12 +219,6 @@ pre-zx-kit dither plus the design notes.
   only when a platform crumbles or the level resets. A few `drawImage`s instead of
   thousands of per-pixel `fillRect`s a frame — the change that fixed the frame rate.
 
-## Develop
+## License
 
-```bash
-npm test          # vitest (Node 22+)
-npm run build     # tsc + vite build
-```
-
-> Built on Node 22+. After bumping the `zx-kit` dependency, run
-> `npm run dev -- --force` (or clear `node_modules/.vite`) so Vite re-bundles it.
+MIT

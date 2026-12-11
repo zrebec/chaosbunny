@@ -2,17 +2,17 @@
   "name": "chaosbunny",
   "version": "0.11.0",
   "private": true,
-  "description": "chaosBunny — a dark-but-cute ZX Spectrum-style cave-escape platformer. A small blue rabbit with a white belly hops up out of dark caves toward the moonlit surface. Built on zx-kit.",
+  "description": "chaosBunny — a turn-based stealth game in the style of the ZX Spectrum: a small blue rabbit slips past foxes and bats through a cellar of eighteen rooms, one beat at a time. Built on zx-kit.",
   "keywords": [
     "rabbit",
-    "adventure",
-    "platformer",
-    "cave",
-    "tomb",
-    "low-light",
+    "stealth",
+    "turn-based",
+    "puzzle",
     "pixel-art",
+    "retro",
     "zx-spectrum",
-    "speccy"
+    "speccy",
+    "browser-game"
   ],
   "repository": {
     "type": "git",
