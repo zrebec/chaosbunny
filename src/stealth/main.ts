@@ -590,7 +590,16 @@ function toggleAim(): void {
 /** Keys that are not an answer to "any key": holding Shift must not restart a room. */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab'])
 
+/**
+ * The game's own keys that a browser also scrolls with. In a frame on a taller page
+ * (itch.io) that scroll moves the page around the game, so the game keeps them, on
+ * every screen and for held repeats too. Keys the game does not use, PageDown say,
+ * still scroll the page.
+ */
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '])
+
 window.addEventListener('keydown', (e) => {
+  if (SCROLL_KEYS.has(e.key)) e.preventDefault()
   if (e.repeat) return
   // The map: the arrows walk the chain, Enter opens the marked room, Esc leaves.
   if (phase === 'map') {
