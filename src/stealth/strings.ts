@@ -82,13 +82,6 @@ export interface Strings {
   readonly soundTitle: string
   readonly soundNames: readonly string[]
   readonly soundHint: string
-  /**
-   * The hum's two AY voices on the bench, on F and G. Voices written blind cannot be
-   * judged together \u2014 the only way to hear whether one is too loud is to hear it
-   * alone \u2014 so the bench can mute each one while it plays. (There were three
-   * until the drip went, 2026-09-15.)
-   */
-  readonly voiceNames: readonly [string, string]
   /** The map between rooms: its title, the same cellar mirrored, and how to leave it. */
   readonly cellar: string
   readonly cellarMirror: string
@@ -262,8 +255,7 @@ const EN: Strings = {
     'STEP', 'EARS', 'THROW', 'CARROT LANDS', 'LAMP OUT', 'CREAK',
     'LEVER', 'PICKUP', 'SPOTTED', 'CAUGHT', 'BAT', 'ESCAPED', 'WADING',
   ],
-  soundHint: 'M HUM  J VOICES BACK - ESC OUT',
-  voiceNames: ['DRONE', 'AIR'],
+  soundHint: 'M HUM - ESC OUT',
   cellar: 'THE CELLAR',
   cellarMirror: 'THE CELLAR MIRRORED',
   mirrorOn: 'MIRRORED - ITS OWN RECORDS',
@@ -403,8 +395,7 @@ const SK: Strings = {
     'KROK', 'USI', 'HOD', 'DOPAD MRKVY', 'SKLO LAMPY', 'VRZGNUTIE',
     'PAKA', 'ZOBRAL MRKVU', 'VSIMOL SI TA', 'CHYTENY', 'NETOPIER', 'PREKLZOL', 'BRODENIE',
   ],
-  soundHint: 'M HUKOT  J HLASY SPAT - ESC VON',
-  voiceNames: ['BORDUN', 'VZDUCH'],
+  soundHint: 'M HUKOT - ESC VON',
   cellar: 'PIVNICA',
   cellarMirror: 'PIVNICA NAOPAK',
   mirrorOn: 'NAOPAK - S VLASTNYMI REKORDMI',

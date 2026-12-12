@@ -50,7 +50,7 @@ import { beat, startWorld, type Action, type BeatEvent, type World } from './bea
 import { manhattan } from './grid.js'
 import { guide as guideFor, isGuided, type Guidance } from './guide.js'
 import { cellIndex, litCells } from './light.js'
-import { musicOn, pauseMusic, resetChannels, startMusic, toggleChannel, toggleMusic } from './music.js'
+import { musicOn, pauseMusic, startMusic, toggleMusic } from './music.js'
 import { openRecords, type Run } from './records.js'
 import { decodeRun, encodeRun } from './replay.js'
 import { parseRoom, tileAt, type Room } from './room.js'
@@ -63,7 +63,7 @@ import { caughtReason } from './caught.js'
 import { roomLabel, STR } from './strings.js'
 import { loadStateAt } from './loader.js'
 import { renderCellar } from './cellar.js'
-import { clearBorderFlash, createTitle, flashBorder, renderTitle, setBorder, VOICE_KEYS, type TitleMode } from './title.js'
+import { clearBorderFlash, createTitle, flashBorder, renderTitle, setBorder, type TitleMode } from './title.js'
 import { createScene, cycleAmbience, faceAfter, render, type Frame, type Scene } from './view.js'
 import type { Dir } from './grid.js'
 
@@ -650,19 +650,11 @@ window.addEventListener('keydown', (e) => {
     const key = e.key.toUpperCase()
     if (e.key === 'Escape' || key === 'Q') {
       pauseMusic() // the bench is for the beeper; the hum stops when you leave
-      resetChannels() // and a voice muted for tuning does not follow you into a room
       titleMode = titleReturn
     }
     // The tuning question is whether a blip cuts through the hum, so the hum is here too.
     else if (key === 'M') toggleMusic()
-    // …and whether it does depends on which of the three voices is in the way, so each
-    // one can be taken out while it plays. J brings them all back.
-    else if (key === 'J') resetChannels()
-    else {
-      const voice = VOICE_KEYS.find(([k]) => k === key)
-      if (voice) toggleChannel(voice[1])
-      else SOUND_BENCH.find((s) => s.key === key)?.play()
-    }
+    else SOUND_BENCH.find((s) => s.key === key)?.play()
     resetInput()
     return
   }

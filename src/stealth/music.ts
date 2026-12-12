@@ -54,9 +54,9 @@ let loop: LoopHandle | null = null
 /** The player's intent, which survives the title screen and every room change. */
 let wanted = true
 /**
- * What the player (or the bench) wants each voice to be worth, 0..1. The duck is not
- * in here — it multiplies on top, so ducking a soloed channel still comes back to the
- * solo rather than to full.
+ * What each voice is worth, 0..1. Every voice is whole since the bench lost its voice
+ * keys (2026-12-12: the tuning was done, and on their own they made no sound). The duck
+ * is not in here — it multiplies on top.
  */
 const mix: Record<AYChannel, number> = { A: 1, B: 1, C: 1 }
 let ducked = false
@@ -88,28 +88,6 @@ export function duckMusic(ms = DUCK_MS): void {
     ducked = false
     applyMix(DUCK_OUT_MS)
   }, ms)
-}
-
-/** What each voice is currently worth — the bench draws this. */
-export function channelMix(): Readonly<Record<AYChannel, number>> {
-  return { ...mix }
-}
-
-/**
- * Mutes or restores one voice, for tuning by ear. Three voices written blind cannot
- * be judged together; the only way to hear whether the drip is too loud is to hear
- * the drip alone. Survives the loop boundary, so it holds while you listen.
- */
-export function toggleChannel(ch: AYChannel): boolean {
-  mix[ch] = mix[ch] > 0 ? 0 : 1
-  applyMix(DUCK_IN_MS)
-  return mix[ch] > 0
-}
-
-/** Every voice back on. */
-export function resetChannels(): void {
-  for (const ch of CHANNELS) mix[ch] = 1
-  applyMix(DUCK_IN_MS)
 }
 
 /**

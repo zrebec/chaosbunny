@@ -26,21 +26,10 @@ import {
   C, createLayerCache, drawBitmap, drawBitmapAttrs, drawBlinkingText, drawChar, drawText, drawTextCentered,
   parseSCR, refreshLayer, type LayerCache,
 } from 'zx-kit'
-import type { AYChannel } from 'zx-kit'
 import { CHAOSBUNNY_STEALTH_LOADING_SCR } from '../art/zx/chaosbunny-stealth-loading.js'
 import { loadStateAt, screenRowOfMemoryRow, type LoadPhase } from './loader.js'
-import { channelMix } from './music.js'
 import { SOUND_BENCH } from './sound.js'
 import type { Strings } from './strings.js'
-
-/**
- * The bench's voice keys, in the order `str.voiceNames` names them. F and G sit
- * together on the row and neither is spoken for: the sounds take the digits, `M` the
- * hum, `J` all the voices back. (H muted the drip until the drip went.)
- */
-export const VOICE_KEYS: ReadonlyArray<readonly [key: string, channel: AYChannel]> = [
-  ['F', 'A'], ['G', 'C'],
-]
 
 export type TitleMode = 'prompt' | 'loading' | 'ready' | 'controls' | 'story' | 'ending' | 'sound' | 'rules'
 
@@ -207,13 +196,6 @@ export function renderTitle(
       const x = i % 2 === 0 ? 16 : 136
       const y = 40 + Math.floor(i / 2) * 16
       drawText(ctx, `${sound.key} ${str.soundNames[i] ?? ''}`, x, y, C.B_WHITE, C.BLACK)
-    })
-    // The voices of the hum, each on its own key: a muted one is drawn dim, so
-    // the row is also the answer to "which of these am I listening to".
-    const mix = channelMix()
-    VOICE_KEYS.forEach(([key, ch], i) => {
-      const on = (mix[ch] ?? 0) > 0
-      drawText(ctx, `${key} ${str.voiceNames[i] ?? ''}`, 16 + i * 80, 148, on ? C.B_CYAN : C.BLUE, C.BLACK)
     })
     drawTextCentered(ctx, str.soundHint, 168, 32, C.WHITE, C.BLACK)
     return
