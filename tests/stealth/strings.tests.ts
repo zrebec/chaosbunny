@@ -95,10 +95,11 @@ describe('the keys screen', () => {
     }
   })
 
-  it('names the sound bench and the rules, so a player can find them', () => {
+  it('names the sound bench, the rules and the full screen, so a player can find them', () => {
     for (const str of Object.values(LOCALES)) {
       expect(str.controls.some((l) => l.startsWith('S '))).toBe(true)
       expect(str.controls.some((l) => l.startsWith('H '))).toBe(true)
+      expect(str.controls.some((l) => l.startsWith('F '))).toBe(true)
     }
   })
 })

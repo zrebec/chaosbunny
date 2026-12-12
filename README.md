@@ -26,13 +26,14 @@ Spectrum–style games in the browser.
 |---|---|
 | `←` `↑` `→` `↓` / d-pad | Step one cell — and one beat for everyone else |
 | `Z` / `P` / gamepad Start | Ears up / down. Up: you see every cone. Down: the dark hides you, for two steps |
-| `X` / `F` / gamepad A, then an arrow | Throw the carrot that way (`X` again cancels) |
+| `X` / gamepad A, then an arrow | Throw the carrot that way (`X` again cancels) |
 | `Space` / gamepad Y | Wait a beat |
 | `U` | Take the last beat back — including the one a fox caught you on |
 | `C` | The cellar map: arrows pick a room, `Enter` goes in, `Esc` back to where you were |
 | `M` | The cellar hum on / off |
 | `L` | How the cellar is lit: BRIGHT lamplight (a lamp's reach drawn with the Spectrum's BRIGHT bit) → as it was → the cellar → the deep cellar. Picture only — no rule, no par, changes |
 | `R` | Start the room again |
+| `F` | Full screen: the game alone, its border round it. `F` again, or `Esc`, comes back. Works inside the itch.io frame too |
 | `T` (on the map) | The same cellar mirrored — its own records, medals and locks |
 | `Esc` (in a room) | The cellar map; `Esc` there comes back to the beat you left |
 | `1`…`9`, `0`, `[`, `]` | Jump to a room (`0` is the tenth) — **only with `?dev` in the address**, on the dev server as well (every room open, `DEV` in the map's corner). Otherwise a room opens once the one before it is escaped |
