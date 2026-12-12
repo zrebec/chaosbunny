@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { AIR, DRONE, HUM_MIN_NOTE_MS, LOOP_MS } from '../../src/stealth/music.js'
-import { VOICE_KEYS } from '../../src/stealth/title.js'
-import { LOCALES } from '../../src/stealth/strings.js'
 
 const total = (notes: readonly { dur: number }[]) => notes.reduce((n, x) => n + x.dur, 0)
 
@@ -21,10 +19,6 @@ describe('the cellar hum', () => {
         if (n.envCycleDurMs !== undefined) expect(n.envCycleDurMs, `${name}: envelope`).toBeGreaterThanOrEqual(HUM_MIN_NOTE_MS)
       }
     }
-  })
-
-  it('gives every voice on the bench a key and a name in both tongues', () => {
-    for (const str of Object.values(LOCALES)) expect(str.voiceNames).toHaveLength(VOICE_KEYS.length)
   })
 
   it('names notes the chip can actually play — no rest is a note and no note is silent', () => {

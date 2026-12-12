@@ -37,7 +37,7 @@ Spectrum–style games in the browser.
 | `Esc` (in a room) | The cellar map; `Esc` there comes back to the beat you left |
 | `1`…`9`, `0`, `[`, `]` | Jump to a room (`0` is the tenth) — **only with `?dev` in the address**, on the dev server as well (every room open, `DEV` in the map's corner). Otherwise a room opens once the one before it is escaped |
 | `?lang=en` / `?lang=sk` in the address | Speak that tongue whatever the browser says. Without it the browser's own list decides, in the player's order: Slovak and Czech get Slovak, everyone else English (`pickLanguage` in `src/config.ts`) |
-| `S` (on the loaded picture) | The sound bench: thirteen sounds on thirteen keys, `M` adds the hum, `F` `G` mute the hum's two voices one at a time and `J` brings them both back |
+| `S` (on the loaded picture) | The sound bench: thirteen sounds on thirteen keys, `M` adds the hum |
 | `H` | What the cellar knows: the rules the rooms are built on — from the picture or mid-room |
 | `P` / `B` (after a win) | Watch this run back, or the one that holds the record |
 
