@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/zrebec/chaosbunny/compare/v1.0.1...v1.1.0) (2026-12-12)
+
+
+### Features
+
+* **stealth:** F puts the game on the full screen, from any screen ([fb971b3](https://github.com/zrebec/chaosbunny/commit/fb971b3fab8255b3128209b016f25a722f14e041))
+
 ## [1.0.1](https://github.com/zrebec/chaosbunny/compare/v1.0.0...v1.0.1) (2026-12-11)
 
 
