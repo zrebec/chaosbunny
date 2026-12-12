@@ -598,9 +598,29 @@ const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab']
  */
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '])
 
+/**
+ * F: the game alone on the screen, its border round it, and F again (or Esc, the
+ * browser's own) to come back. It asks for the page's own element, which works on
+ * Pages, from disk, and inside itch.io's frame (that frame allows `fullscreen`). A
+ * browser that says no leaves the game as it was. F12 cannot be the key: the browser
+ * keeps it for its developer tools.
+ */
+function toggleFullscreen(): void {
+  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+  else void document.documentElement.requestFullscreen?.().catch(() => {})
+}
+
 window.addEventListener('keydown', (e) => {
   if (SCROLL_KEYS.has(e.key)) e.preventDefault()
   if (e.repeat) return
+  // On every screen, before anything reads it: F is not "any key", and since the
+  // full screen took it, it is no longer a second aim key either (X is; the pad's A
+  // still throws). Ctrl+F and Cmd+F stay the browser's find.
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    toggleFullscreen()
+    resetInput()
+    return
+  }
   // The map: the arrows walk the chain, Enter opens the marked room, Esc leaves.
   if (phase === 'map') {
     const count = ROOMS_OF().length

@@ -35,7 +35,7 @@ export type TitleMode = 'prompt' | 'loading' | 'ready' | 'controls' | 'story' | 
 
 /** Where the keys screen starts, how far apart its lines sit, and its prompt's row. */
 export const CONTROLS_TOP = 32
-export const CONTROLS_STEP = 10
+export const CONTROLS_STEP = 9 // 10 until F made fifteen lines; 8 is the Spectrum's own
 export const CONTROLS_PROMPT = 176
 
 /**
