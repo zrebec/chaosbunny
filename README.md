@@ -106,7 +106,7 @@ npm test          # vitest
 npm run build     # tsc + vite build, output in dist/
 ```
 
-Node 24 (`.nvmrc`). After bumping the `zx-kit` dependency, run `npm run dev -- --force`
+Node 26 (`.nvmrc`). After bumping the `zx-kit` dependency, run `npm run dev -- --force`
 (or clear `node_modules/.vite`) so Vite re-bundles it.
 
 The build uses relative paths (`base: './'` in `vite.config.ts`), so the same `dist/`

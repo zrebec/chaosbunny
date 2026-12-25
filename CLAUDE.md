@@ -1210,5 +1210,5 @@ zx-kit's `drawBitmap` paints **1×1 `fillRect`s per pixel** — fine for sprites
 
 ## Build / verify
 
-Run with Node 24 (see `.nvmrc`; nvm's default alias already points there): `npx tsc --noEmit`, `npm test`, `npm run build`. The owner commits; do not commit unless asked.
+Run with Node 26 (see `.nvmrc`): `npx tsc --noEmit`, `npm test`, `npm run build`. The owner commits; do not commit unless asked.
 
