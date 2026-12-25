@@ -209,6 +209,18 @@ Pozor na jednu vec, ktorá vyzerá ako chyba a nie je: v izbe 2 ukazovateľ **sc
 vedie hráča do `?`**. Tá izba sa nedá prejsť nezbadane (`fewestSightings = 1`), a
 práve preto tam hra pri každom `?` povie „? nie je chytenie".
 
+### W8. Každá zmena webovej verzie
+
+**Všetko, čo sa na webovej verzii zmení, opraví alebo pridá, musí byť zároveň
+spravené aj v porte pre ZX Spectrum** (`zx48/`). Pravidlo majiteľa z 2026-12-25.
+Platí aj pre zmeny zo sekcie 🟢.
+
+- **Samo sa prenesie** len to, čo číta `zx48/tools/build.py`: izby, ich `par`,
+  značky v izbách 1–2 a dlaždice.
+- **Ručne treba prepísať** všetko ostatné: pravidlá a obrazovky v `zx48/game.asm`,
+  texty v `zx48/tools/texts.py`, hudbu v `zx48/music.txt`.
+- **Kontrola:** `zx48/tests/all.sh` zostaví pásku a porovná port s pravidlami webu.
+
 ---
 
 ## 🟢 BEZPEČNÉ — nedotýka sa pravidiel
