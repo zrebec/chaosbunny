@@ -1,0 +1,132 @@
+# The music. tools/music.py turns it into data.inc; the player is `music` in game.asm.
+#
+# A bar has 12 rows, three to a beat: a long and a short swing quaver are 2 and 1 rows. `speed` = frames (1/50 s) in a row.
+# note*rows   -*rows a rest   ~*rows the last note goes on   =name an instrument
+# Voice A gives way to the effects and is not heard from the speaker of a 48K, so it has the drums and the chords.
+# B and C carry the tune alone.
+#
+# An instrument is one volume for each frame: n = noise of that period, x = no tone, +/- = semitones. [ ] repeats.
+# vib = after so many frames the note starts to sway. fixed = a drum, it stays where it is when the pattern is moved.
+
+@instruments
+bass          14+12 14 13 12 12 11 11 10 10 9 9 8 8 7 7 6 6 5 5 4 4 3 [3]
+lead   vib14  12-1 14 14 13 13 12 12 12 11 11 11 [10]
+echo          7 7 6 6 5 5 5 4 4 4 3 [3]
+sing   vib10  10-1 12 13 13 13 12 12 [12]
+kick   fixed  14n6 15 14-5 12-9 10-13 7-16 4-18 [0]
+brush  fixed  12n9x 10n11x 8n13x 6n15x 4n18x 2n20x [0]
+hat    fixed  8n1x 4n2x 1n2x [0]
+stab-min      12 12+3 12+7 10 10+3 9+7 7 6+3 5+7 3 [0]
+stab-dim      12 12+3 12+6 10 10+3 9+6 7 6+3 5+6 3 [0]
+stab-maj      12 12+4 12+7 10 10+4 9+7 7 6+4 5+7 3 [0]
+comp-min      8 9+3 9+7 7 6+3 5+7 4 3+3 2+7 [0]
+comp-dim      8 9+3 9+6 7 6+3 5+6 4 3+3 2+6 [0]
+pizz          11+12 12 11 10 9 8 7 6 5 5 4 4 3 3 2 2 1 [0]
+snap   fixed  11n3x 12n5+24 7n4x 4n6x 2n8x [0]
+tick   fixed  6n2x 3n2x 1n2x [0]
+flute  vib12  6 8 9 10 10 10 9 [9]
+drip          9 9 8 8 7 6 6 5 5 4 4 3 3 2 2 1 [1]
+cello  vib16  5 7 9 10 11 11 11 11 10 [10]
+heart  fixed  9 10-3 9-6 7-9 4-12 [0]
+far    vib20  2 3 4 5 6 7 7 8 8 8 8 7 [7]
+harp          9 9+4 9+7 8+12 8+7 8+4 7 7+4 7+7 6+12 6+7 6+4 5 5+4 5+7 4+12 4+7 4+4 [3 3+4 3+7]
+harp-min      9 9+3 9+7 8+12 8+7 8+3 7 7+3 7+7 6+12 6+7 6+3 5 5+3 5+7 4+12 4+7 4+3 [3 3+3 3+7]
+night  vib14  7 9 11 11 11 10 10 9 [9]
+
+@patterns
+rest1  -*12
+
+# ---- the title: a hop up and three steps down, over a bass that sinks by semitones
+bA1    =bass d2*3 f2*3 a2*3 f2*3 | c#2*3 e2*3 a2*3 e2*3 | c2*3 f2*3 a2*3 f2*3 | b1*3 d2*3 f2*3 g#2*3
+bA2    =bass g2*3 bb2*3 d3*3 bb2*2 g2*1 | a2*3 g2*3 e2*3 c#2*3 | d2*3 a2*3 f2*3 d2*3 | bb2*3 g#2*3 a2*3 c#3*3
+lA1    =lead -*2 a4*1 f5*2 e5*1 d5*2 a4*1 =echo d5*2 a4*1 | =lead -*2 a4*1 e5*2 d5*1 c#5*2 a4*1 =echo c#5*2 a4*1
+       | =lead -*2 a4*1 d5*2 c5*1 f5*3 e5*2 d5*1 | b4*5 d5*1 f5*3 g#5*3
+lA2    =lead a5*3 bb5*2 g5*1 d5*3 =echo g5*2 d5*1 | =lead -*2 e5*1 g5*2 f5*1 e5*2 c#5*1 bb4*3 | a4*2 d5*1 f5*2 e5*1 d5*3 =echo e5*2 d5*1
+       | =lead -*3 d5*2 g#4*1 a4*3 =echo g#4*2 a4*1
+two    =bass c2*5 c2*1 g2*3 g2*3
+twodim =bass e2*5 e2*1 bb2*3 bb2*3
+walk   =bass d2*3 e2*3 f2*3 g2*3 | a2*1 -*5 a2*1 -*5
+lB     =sing d5*5 bb4*1 d5*3 g5*3 | e5*5 c5*1 e5*3 bb5*3 | a5*5 f5*1 c5*3 =echo f5*2 c5*1 | =sing d5*3 f5*3 bb5*3 a5*3
+       | g5*5 e5*1 bb4*3 e5*3 | c#5*5 e5*1 g5*3 bb5*3 | =lead a5*2 f5*1 d5*2 a4*1 f4*3 -*3 | a4*1 -*5 a4*1 b4*1 c#5*1 e5*1 g5*1 bb5*1
+soft   =brush c4*3 =hat c4*3 =brush c4*3 =hat c4*2 =hat c4*1
+shuf   =kick d3*3 =brush c4*2 =hat c4*1 =kick d3*3 =brush c4*2 =hat c4*1
+min    =kick d3*3 =brush c4*2 =stab-min d4*1 =kick d3*2 =stab-min d4*1 =brush c4*2 =hat c4*1
+dim    =kick d3*3 =brush c4*2 =stab-dim c#4*1 =kick d3*2 =stab-dim c#4*1 =brush c4*2 =hat c4*1
+maj    =kick d3*3 =brush c4*2 =stab-maj c4*1 =kick d3*2 =stab-maj c4*1 =brush c4*2 =hat c4*1
+back   =kick d3*3 =brush c4*2 =stab-dim d4*1 =kick d3*2 =stab-maj a3*1 =brush c4*1 c4*1 c4*1
+stop   =kick d3*6 =kick d3*3 =brush c4*1 c4*1 c4*1
+
+# ---- a minor blues on tiptoe
+riff   =pizz d2*2 -*3 d2*1 f2*2 g2*1 g#2*2 a2*1 | d2*2 -*3 a2*1 c3*2 a2*1 g2*2 f2*1
+turn   =pizz bb2*2 -*3 bb2*1 g#2*2 f2*1 d2*3 | a2*2 -*3 a2*1 g2*2 e2*1 c#2*3
+snaps  =tick c4*3 =snap c4*2 =tick c4*1 =tick c4*3 =snap c4*3
+snapm  =tick c4*3 =snap c4*2 =comp-min d4*1 =tick c4*2 =comp-min d4*1 =snap c4*3
+snapd  =tick c4*3 =snap c4*2 =comp-dim c#4*1 =tick c4*2 =comp-dim c#4*1 =snap c4*3
+call   =flute -*2 a4*1 f5*2 e5*1 d5*2 a4*1 =echo d5*2 a4*1 | -*12
+solo   =flute a4*8 -*1 c5*2 d5*1 | a4*6 =echo d5*1 a4*5 | =flute -*2 d5*1 f5*2 e5*1 d5*2 c5*1 a4*3 | g#4*6 =echo a4*1 g#4*5
+       | =flute bb4*8 -*1 d5*2 f5*1 | d5*6 =echo f5*1 d5*5
+       | =flute -*2 a4*1 d5*2 c5*1 a4*2 g4*1 f4*3 | a4*6 -*6 | d5*3 f5*3 g#5*3 f5*3 | e5*3 c#5*3 bb4*3 g4*3 | a4*8 -*4 | -*12
+bridge =flute d5*9 f5*3 | d5*6 bb4*6 | a4*12 | -*6 a4*3 d5*3 | g5*9 f5*3 | e5*6 bb4*6 | c#5*12 | =echo c#5*3 e5*3 c#5*6
+brB    =pizz bb2*3 d3*3 f2*3 d3*3
+brA    =pizz a2*3 d3*3 f2*3 d3*3
+brG    =pizz g2*3 bb2*3 d3*3 bb2*3 | e2*3 g2*3 bb2*3 g2*3 | a2*3 g2*3 e2*3 c#2*3 | a2*2 -*3 a2*1 c#3*2 b2*1 a2*3
+
+# ---- the waltz of the foxes; here a row is a quaver and a bar is two
+w1     =cello g4*1 bb4*1 d5*2 c#5*1 d5*1 g5*4 d5*2 | c5*1 eb5*1 g5*2 f#5*1 g5*1 ab5*4 g5*2 | f#5*2 eb5*2 c5*2 a4*1 c5*1 eb5*2 d5*2
+       | bb4*2 a4*1 bb4*1 d5*2 g4*4 =echo g4*2
+w2     =cello g4*1 bb4*1 d5*2 c#5*1 d5*1 g5*4 bb5*2 | ab5*2 g5*2 eb5*2 c5*4 eb5*2 | d5*2 c5*1 d5*1 eb5*2 f#5*4 a5*2
+       | g5*2 d5*2 bb4*2 g4*4 =echo g4*2
+w3     =cello bb4*4 g4*2 f5*4 d5*2 | eb5*2 d5*2 c5*2 d5*4 =echo d5*2 | =cello c5*2 eb5*2 a5*2 f#5*4 d5*2 | bb5*2 a5*2 g5*2 f#5*2 a4*2 d5*2
+wg     =pizz g2*2 -*4 d2*2 -*4
+wd     =pizz d2*2 -*4 a2*2 -*2 f#2*2
+wge    =pizz g2*2 -*4 eb2*2 -*4
+web    =pizz eb2*2 -*4 bb2*2 -*4
+wad    =pizz a2*2 -*4 d2*2 -*4
+wmin   =heart d3*2 =comp-min g4*2 g4*2 =heart d3*2 =comp-min g4*2 g4*2
+wdim   =heart d3*2 =comp-dim f#4*2 f#4*2 =heart d3*2 =comp-dim f#4*2 f#4*2
+wcg    =heart d3*2 =comp-min c5*2 c5*2 =heart d3*2 =comp-min g4*2 g4*2
+wgd    =heart d3*2 =comp-min g4*2 g4*2 =heart d3*2 =comp-dim f#4*2 f#4*2
+
+# ---- water, and somebody breathing
+cell   =drip d4*2 a4*2 e5*2 f5*2 e5*2 a4*2
+cella  =drip a3*2 e4*2 c#5*2 d5*2 c#5*2 e4*2
+low1   =cello d3*9 e3*3 | f3*12 | e3*6 d3*6 | a2*12 | bb2*9 c3*3 | c#3*12
+low2   =cello d3*9 e3*3 | f3*12 | g2*9 a2*3 | bb2*12 | a2*12 | d3*12 | bb2*6 c3*3 c#3*3 | f3*12 | e3*6 c#3*6 | a2*12
+beat   =heart d3*2 d3*10
+sigh   =heart d3*2 d3*1 =far a4*9
+
+# ---- the way out: the same hop, but in major
+lE     =night -*2 a4*1 f#5*2 e5*1 d5*2 a4*1 =echo d5*2 a4*1 | =night -*2 a4*1 e5*2 d5*1 c#5*2 a4*1 =echo c#5*2 a4*1
+       | =night -*2 a4*1 d5*2 c#5*1 f#5*3 e5*2 d5*1 | b4*9 =echo b4*3
+       | =night -*2 b4*1 g5*2 f#5*1 e5*2 d5*1 =echo e5*2 d5*1 | =night -*2 c#5*1 e5*2 d5*1 c#5*2 b4*1 a4*3 | d5*9 a4*3 | d5*12
+lF     =night b4*3 d5*3 g5*6 | a5*3 g5*3 e5*6 | c#5*3 e5*3 a5*6 | f#5*9 e5*3 | g5*3 f#5*3 e5*3 d5*3 | c#5*3 e5*3 a4*6 | d5*12 | =echo d5*12
+bE     =pizz d2*6 a2*6 | c#2*6 a2*6 | b1*6 f#2*6 | g2*6 d3*6 | e2*6 b2*6 | a2*6 e2*6 | d2*6 a2*6 | d2*12
+bF     =pizz g2*6 d3*6 | a2*6 e2*6 | f#2*6 c#3*6 | b1*6 f#2*6 | e2*6 b2*6 | a2*6 e2*6 | d2*6 a2*6 | d2*12
+hmaj   =harp d4*12
+hmin   =harp-min b3*12
+
+@tunes
+title 8
+A : soft*8 shuf*4 min maj-3 maj+5 dim+1 min+5 dim min back min+5 maj maj+5 maj-2 dim+3 dim min stop min maj-3 maj+5 dim+1 min+5 dim min back
+B : bA1 bA1 bA2 bA1 bA2 two+7 two two+5 two-2 twodim two-3 walk bA1 bA2
+C : rest1*4 lA1 lA2 lA1 lA2 lB lA1 lA2
+
+tiptoe 9
+A : snaps*12 snapm*4 snapm+5*2 snapm*2 snapd+1 snapd snapm*2 snapm*4 snapm+5 snapd+3 snapd*2 snaps*4
+B : riff*2 riff+5 riff turn riff riff*2 riff+5 riff turn riff brB*2 brA*2 brG riff*2
+C : rest1*2 call rest1*2 call rest1*4 solo bridge rest1*2 call
+
+waltz 13
+A : wmin wmin+5 wdim wmin wmin wmin+5 wdim wmin wmin wcg wdim wgd wmin wmin+5 wdim wmin
+B : wg wg+5 wd wg wge wg+5 wd wg web wg+5 wad wg wge wg+5 wd wg
+C : w1 w2 w3 w2
+
+deep 7
+A : beat*16 sigh sigh+3 sigh sigh-5 sigh-4*2 sigh sigh+3 sigh+1 sigh+5*2 sigh sigh-4 sigh+4*2 sigh
+B : low1 low2 low1 low2
+C : cell*4 cell-4*2 cell*2 cell+5*2 cell*2 cell-4*2 cella*2 cell*4 cell-4*2 cell*2 cell+5*2 cell*2 cell-4*2 cella*2
+
+night 10
+A : hmaj hmaj-5 hmin hmaj-7 hmin+5 hmaj-5 hmaj*2 hmaj-7 hmaj-5 hmin-5 hmin hmin+5 hmaj-5 hmaj*2
+B : bE bF
+C : lE lF
